@@ -18,7 +18,7 @@ class Snake_Game(QWidget):
         self.snake = [(self.width() // 2, self.height() // 2), (400,360), (360,360), (320,360)] #[0] = head, [1..] body (x,y) for each
 
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.no_direction_change_during_timer)
+        self.timer.timeout.connect(self.move_one_step_foreward)
         self.timer.start(1000)
 
     def paintEvent(self, event):
@@ -85,7 +85,7 @@ class Snake_Game(QWidget):
             painter.setBrush(QColor("green"))
             painter.drawRect(snake_x, snake_y, square_size, square_size)
 
-    def no_direction_change_during_timer(self):
+    def move_one_step_foreward(self):
         head_direction = self.getHeadDirection()
 
         head_location = self.snake[0]
