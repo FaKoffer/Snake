@@ -6,6 +6,10 @@ from PyQt5.QtGui import QPainter
 def Snake_game(QWidget):
     def __init__(self):
         super().__init__()
+        self.initUI()
+
+def initUI():
+    pass
 
 def main():
     app = QApplication(sys.argv)
