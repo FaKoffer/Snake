@@ -24,17 +24,45 @@ OPPOSITES = {
     Direction.RIGHT: Direction.LEFT,
 }
 
+class Snake():
+    def __init__(self):
+        self.body = [(200,200), (160,200), (160,160), (160,120)] #[0] = head, [1..] body (x,y) for each
+        self.currentDirection = Direction.RIGHT
+        self.pendingDirection = Direction.RIGHT
+
+    def new_direction(self, event):
+        new_direction = key_to_direction.get(event.key())
+        if new_direction is None:
+            return
+        self.pendingDirection = new_direction
+
+    def move(self):
+        if not OPPOSITES.get(self.currentDirection) == self.pendingDirection:
+            self.currentDirection = self.pendingDirection
+
+        head_location_x, head_location_y = self.body[0]
+        dx, dy = self.currentDirection.value
+
+        new_head = head_location_x + dx * square_size, head_location_y + dy * square_size
+
+        self.body = [new_head] + self.body[:-1]
+        # prev_part_x = head_location_x
+        # prev_part_y = head_location_y
+        # for i in range (1, len(self.snake)):
+        #     current_part_pos = self.snake[i]
+        #     self.snake[i] = (prev_part_x, prev_part_y)
+        #     prev_part_x = current_part_pos[0]
+        #     prev_part_y = current_part_pos[1]       
+    
 
 class Snake_Game(QWidget):
     def __init__(self):
         super().__init__()
         self.head_rotation_angles = {Direction.UP: 270, Direction.DOWN: 90, Direction.LEFT: 180, Direction.RIGHT: 0}
-        self.currentDirection = Direction.RIGHT
-        self.pendingDirection = Direction.RIGHT
 
         self.initUI()
         #after initUI cause window size
-        self.snake = [(self.width() // 2, self.height() // 2), (400,360), (360,360), (320,360)] #[0] = head, [1..] body (x,y) for each
+        self.snake = Snake()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.move_one_step_forward)
@@ -47,10 +75,7 @@ class Snake_Game(QWidget):
         self.drawSnake(painter)
 
     def keyPressEvent(self, event):
-        new_direction = key_to_direction.get(event.key())
-        if new_direction is None:
-            return
-        self.pendingDirection = new_direction
+        self.snake.new_direction(event)
 
         # match event.key():
         #     case Qt.Key_W:
@@ -82,11 +107,13 @@ class Snake_Game(QWidget):
     def drawSnake(self, painter):
 
         #draw Snake Head
-        direction = self.currentDirection
+        direction = self.snake.currentDirection
+        snake_head = self.snake.body[0]
+        snake_body = self.snake.body[1:]
 
         painter.save()
 
-        painter.translate(self.snake[0][0] + square_size/2, self.snake[0][1] + square_size/2)  # move origin to center
+        painter.translate(snake_head[0] + square_size/2, snake_head[1] + square_size/2)  # move origin to center
         painter.rotate(self.head_rotation_angles.get(direction))                               # rotate around center
 
         painter.setBrush(QColor("green"))
@@ -107,37 +134,11 @@ class Snake_Game(QWidget):
 
         #draw snake body
         painter.setBrush(QColor("green"))
-        for (snake_x, snake_y) in self.snake[1:]:
+        for (snake_x, snake_y) in snake_body:
             painter.drawRect(snake_x, snake_y, square_size, square_size)
 
     def move_one_step_forward(self):
-        if not OPPOSITES.get(self.currentDirection) == self.pendingDirection:
-            self.currentDirection = self.pendingDirection
-
-        head_location_x, head_location_y = self.snake[0]
-        dx, dy = self.currentDirection.value
-
-        new_head = head_location_x + dx * square_size, head_location_y + dy * square_size
-
-        # match head_direction:
-        #     case Directions.UP:
-        #         self.snake[0] = (self.snake[0][0], self.snake[0][1] - square_size)          
-        #     case Directions.DOWN:
-        #         self.snake[0] = (self.snake[0][0], self.snake[0][1] + square_size)  
-        #     case Directions.LEFT:
-        #         self.snake[0] = (self.snake[0][0] - square_size, self.snake[0][1])  
-        #     case Directions.RIGHT:
-        #         self.snake[0] = (self.snake[0][0] + square_size, self.snake[0][1]) 
-
-        self.snake = [new_head] + self.snake[:-1]
-        # prev_part_x = head_location_x
-        # prev_part_y = head_location_y
-        # for i in range (1, len(self.snake)):
-        #     current_part_pos = self.snake[i]
-        #     self.snake[i] = (prev_part_x, prev_part_y)
-        #     prev_part_x = current_part_pos[0]
-        #     prev_part_y = current_part_pos[1]       
-
+        self.snake.move()
         self.update()
 
     def initUI(self):
